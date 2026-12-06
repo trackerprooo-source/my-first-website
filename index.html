@@ -352,6 +352,27 @@ main,footer{position:relative;z-index:1}
 .tile.is-missing img{display:none}
 .tile__hover{position:absolute;inset:auto 0 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px 14px 12px;background:linear-gradient(180deg,transparent,rgba(10,16,30,.85));font-size:.8125rem;text-align:left;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s var(--ease)}
 .tile__hover svg{width:16px;height:16px;flex:none;color:var(--gold)}
+/* Campaign projects */
+.projects{display:grid;gap:clamp(56px,8vw,96px)}
+.project__head{display:grid;gap:12px;margin-bottom:22px}
+@media (min-width:860px){.project__head{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end;gap:40px}}
+.project__meta{display:flex;align-items:center;gap:14px;font-family:var(--font-display);font-size:.6875rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.project__meta span + span{color:var(--muted)}
+.project__title{margin:10px 0 0;font-family:var(--font-display);font-size:clamp(1.15rem,1rem + .8vw,1.6rem);line-height:1.3}
+.project__desc{color:var(--muted);max-width:52ch}
+.pgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pgrid li{min-width:0}
+.pgrid li:first-child,.pgrid li.is-wide{grid-column:span 2}
+.pgrid .tile{--ar:1.3253}
+@media (min-width:768px){
+  .pgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  .pgrid li,.pgrid li:first-child,.pgrid li.is-wide{grid-column:span 3}
+  .pgrid--1 li:first-child{grid-column:span 6}
+  .pgrid--1 .tile{--ar:1.5}
+  .pgrid--3 li:first-child{grid-column:span 4;grid-row:span 2}
+  .pgrid--3 li:not(:first-child){grid-column:span 2}
+  .pgrid--3 li:first-child .tile{aspect-ratio:auto;height:100%}
+}
 @media (hover:hover){
   .tile:hover img{transform:scale(1.03)}
   .tile.is-loaded:hover .tile__hover,.tile.is-loaded:focus-visible .tile__hover{opacity:1;transform:none}
@@ -720,8 +741,13 @@ html.has-cursor :-webkit-full-screen,html.has-cursor :-webkit-full-screen *{curs
       <header class="section__head reveal">
         <p class="eyebrow">Our work</p>
         <h2 class="h2" id="work-title">Commercial videos and posters, made with AI.</h2>
-        <p class="lead">Every piece is built around a real product. Tap any poster to see it full screen.</p>
+        <p class="lead">Every piece is built around a real product. Tap any image to see it full screen.</p>
       </header>
+
+      <div class="work-block" id="campaignBlock">
+        <div class="work-block__head reveal"><h3 class="h3">Campaigns</h3></div>
+        <div class="projects" id="projectList"></div>
+      </div>
 
       <div class="work-block" id="videoBlock">
         <div class="work-block__head reveal"><h3 class="h3">Commercial videos</h3></div>
@@ -5388,7 +5414,54 @@ var CONFIG = {
   //   category optional; filter chips appear by themselves once there are 2 or more categories
   //   ratio    optional, e.g. "9:16", "1:1", "16:9" (the player also reads it from the file)
   videos: [
-    { title: "Perfume commercial, by the sea", caption: "An AI-made perfume commercial, built from the product photos.", src: "assets/work-perfume.mp4", poster: "assets/work-perfume-poster.jpg", duration: 23.87, category: "Perfume", ratio: "16:9" }
+    { title: "Perfume commercial, by the sea", caption: "An AI-made perfume commercial, built from the product photos.", src: "assets/work-perfume.mp4", poster: "assets/work-perfume-poster.jpg", duration: 23.87, category: "Perfume", ratio: "16:9" },
+    { title: "Fragrance commercial, peony", caption: "An AI-made fragrance commercial: amber bottle, white peony and warm studio light.", src: "assets/work-peony.mp4", poster: "assets/work-peony-poster.jpg", duration: 16.55, category: "Perfume", ratio: "16:9" }
+  ],
+
+  // Campaigns: related images shown together as one project. To add one, copy a block and change it.
+  //   category  short label above the title        title  project name
+  //   description  one short line                   images  1 to 4 work best
+  //   Each image: src (full size), thumb (smaller copy for the grid), alt (for screen readers),
+  //   title (shown in the full-screen viewer), focus (optional crop point, e.g. "50% 75%").
+  projects: [
+    {
+      category: "Luxury & fragrance",
+      title: "Malachite eau de parfum",
+      description: "One fragrance in four scenes: a gilded room, a green swirl, a plaster cast and a black-and-white portrait.",
+      images: [
+        { src: "assets/malachite-mantel.webp", thumb: "assets/malachite-mantel-960.webp", title: "Malachite, gilded room", alt: "AI-made perfume ad: green malachite bottle with a gold cap on a marble mantel in sunlight" },
+        { src: "assets/malachite-swirl.webp", thumb: "assets/malachite-swirl-960.webp", title: "Malachite, green swirl", alt: "AI-made perfume ad: malachite bottle standing in swirling green and gold liquid" },
+        { src: "assets/malachite-plaster.webp", thumb: "assets/malachite-plaster-960.webp", title: "Malachite, plaster cast", alt: "AI-made perfume ad: malachite bottle beside its cast in white plaster on a blue background" },
+        { src: "assets/malachite-portrait.webp", thumb: "assets/malachite-portrait-960.webp", title: "Malachite, portrait", alt: "AI-made black-and-white fragrance portrait: man in a suit holding the malachite bottle by tall windows" }
+      ]
+    },
+    {
+      category: "Fashion & apparel",
+      title: "White track jacket",
+      description: "One jacket in two settings: a busy city street and an empty stadium.",
+      images: [
+        { src: "assets/sportswear-city.webp", thumb: "assets/sportswear-city-960.webp", title: "Track jacket, city street", alt: "AI-made sportswear ad: model in a white track jacket standing in a busy city street" },
+        { src: "assets/sportswear-stadium.webp", thumb: "assets/sportswear-stadium-960.webp", title: "Track jacket, stadium", alt: "AI-made sportswear ad: model in a white track jacket in an empty stadium" }
+      ]
+    },
+    {
+      category: "Lifestyle & editorial",
+      title: "Menswear jackets",
+      description: "Three jackets, three moods: warm clay light, soft wool and a winter window.",
+      images: [
+        { src: "assets/menswear-clay.webp", thumb: "assets/menswear-clay-960.webp", title: "Menswear, clay room", alt: "AI-made menswear ad: model in a rust track jacket and cream trousers against a clay wall" },
+        { src: "assets/menswear-wool.webp", thumb: "assets/menswear-wool-960.webp", title: "Menswear, wool and fabric", alt: "AI-made menswear ad: model in a grey wool jacket with a brown stripe and flowing brown fabric" },
+        { src: "assets/menswear-snow.webp", thumb: "assets/menswear-snow-960.webp", title: "Menswear, winter window", alt: "AI-made menswear ad: model in a navy, red and white track jacket by a snowy window" }
+      ]
+    },
+    {
+      category: "Product photography",
+      title: "Storage bench",
+      description: "A woven storage bench and floor lamp on a soft studio set.",
+      images: [
+        { src: "assets/furniture-bench.webp", thumb: "assets/furniture-bench-960.webp", title: "Storage bench and floor lamp", alt: "AI-made product photo: woven storage bench with a cushion beside a lit floor lamp", focus: "50% 72%" }
+      ]
+    }
   ],
 
   // Portfolio posters. To add one, copy a line and change it. Any shape works (portrait, square, landscape).
@@ -5977,6 +6050,32 @@ var CONFIG = {
     return { open: open };
   })();
 
+  // One clickable image tile that opens the full-screen viewer. opts: { label, fitRatio, sizes }
+  function makeTile(list, i, opts) {
+    var p = list[i];
+    var b = doc.createElement("button");
+    b.type = "button"; b.className = "tile";
+    b.setAttribute("aria-label", opts.label + ": " + (p.title || "Image " + (i + 1)));
+    var r = parseRatio(p.ratio); if (r) b.style.setProperty("--ar", r);
+    var img = doc.createElement("img");
+    img.alt = p.alt || p.title || "Image " + (i + 1);
+    img.loading = "lazy"; img.decoding = "async";
+    if (p.focus) img.style.objectPosition = p.focus;
+    img.addEventListener("load", function () {
+      if (opts.fitRatio && img.naturalWidth) b.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
+      b.classList.add("is-loaded");
+    });
+    img.addEventListener("error", function () { b.classList.add("is-missing"); });
+    var hover = doc.createElement("span");
+    hover.className = "tile__hover"; hover.setAttribute("aria-hidden", "true");
+    hover.innerHTML = "<span>" + esc(p.title || "") + '</span><svg><use href="#i-zoom"/></svg>';
+    b.appendChild(img); b.appendChild(placeholder(p.title)); b.appendChild(hover);
+    b.addEventListener("click", function () { viewer.open(list, i, b); });
+    if (opts.sizes && p.thumb) { img.sizes = opts.sizes; img.srcset = p.thumb + " 960w, " + p.src + " 1760w"; }
+    img.src = p.thumb || p.src;
+    return b;
+  }
+
   function initPosters() {
     var list = (CONFIG.posters || []).filter(function (p) { return p && p.src; });
     var grid = $("#posterGrid");
@@ -5985,25 +6084,43 @@ var CONFIG = {
       var li = doc.createElement("li");
       li.className = "reveal";
       li.style.setProperty("--d", ((i % 3) * 0.08) + "s");
-      var b = doc.createElement("button");
-      b.type = "button"; b.className = "tile";
-      b.setAttribute("aria-label", "View poster: " + (p.title || "Poster " + (i + 1)));
-      var r = parseRatio(p.ratio); if (r) b.style.setProperty("--ar", r);
-      var img = doc.createElement("img");
-      img.alt = p.alt || p.title || "Poster " + (i + 1);
-      img.loading = "lazy"; img.decoding = "async";
-      img.addEventListener("load", function () {
-        if (img.naturalWidth) b.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
-        b.classList.add("is-loaded");
+      li.appendChild(makeTile(list, i, { label: "View poster", fitRatio: true }));
+      grid.appendChild(li);
+    });
+  }
+
+  /* Campaigns: each project's images sit together and open together in the viewer */
+  function initProjects() {
+    var wrap = $("#projectList"), block = $("#campaignBlock");
+    var projects = (CONFIG.projects || []).filter(function (pr) { return pr && pr.images && pr.images.length; });
+    if (!wrap) return;
+    if (!projects.length) { block.hidden = true; return; }
+    projects.forEach(function (pr, k) {
+      var list = pr.images.filter(function (im) { return im && im.src; });
+      var n = list.length, id = "project-" + (k + 1);
+      var art = doc.createElement("article");
+      art.className = "project";
+      art.setAttribute("aria-labelledby", id);
+      art.innerHTML =
+        '<header class="project__head reveal"><div>' +
+          '<p class="project__meta"><span>' + (k < 9 ? "0" : "") + (k + 1) + "</span><span>" + esc(pr.category || "") + "</span></p>" +
+          '<h4 class="project__title" id="' + id + '">' + esc(pr.title || "") + "</h4></div>" +
+          (pr.description ? '<p class="project__desc">' + esc(pr.description) + "</p>" : "") +
+        "</header>";
+      var ul = doc.createElement("ul");
+      ul.className = "pgrid pgrid--" + Math.min(n, 4);
+      ul.setAttribute("aria-label", (pr.title || "Project") + ", " + n + (n === 1 ? " image" : " images"));
+      list.forEach(function (im, i) {
+        var li = doc.createElement("li");
+        li.className = "reveal";
+        li.style.setProperty("--d", (Math.min(i, 3) * 0.08) + "s");
+        if (i > 0 && i === n - 1 && (n - 1) % 2 === 1) li.classList.add("is-wide");   // phones: no lonely half tile
+        var wide = i === 0 && (n === 1 || n === 3);
+        li.appendChild(makeTile(list, i, { label: "View image", sizes: wide ? "(min-width:768px) 70vw, 100vw" : "(min-width:768px) 50vw, 100vw" }));
+        ul.appendChild(li);
       });
-      img.addEventListener("error", function () { b.classList.add("is-missing"); });
-      var hover = doc.createElement("span");
-      hover.className = "tile__hover"; hover.setAttribute("aria-hidden", "true");
-      hover.innerHTML = "<span>" + esc(p.title || "") + '</span><svg><use href="#i-zoom"/></svg>';
-      b.appendChild(img); b.appendChild(placeholder(p.title)); b.appendChild(hover);
-      b.addEventListener("click", function () { viewer.open(list, i, b); });
-      li.appendChild(b); grid.appendChild(li);
-      img.src = p.thumb || p.src;
+      art.appendChild(ul);
+      wrap.appendChild(art);
     });
   }
 
@@ -6123,6 +6240,7 @@ var CONFIG = {
   initFilm();
   initNav();
   initPlayer();
+  initProjects();
   initPosters();
   initFaq();
   initReveals();
