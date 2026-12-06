@@ -284,11 +284,8 @@ main,footer{position:relative;z-index:1}
 .work-block + .work-block{margin-top:clamp(64px,9vw,104px)}
 .work-block__head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
 .work-block__head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-strong),transparent)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.chip{min-height:40px;padding:0 16px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--muted);font-size:.875rem;font-weight:500;cursor:pointer;transition:all .25s}
-.chip:hover{color:var(--text);border-color:var(--gold)}
-.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
 .player{margin:0}
+.player + .player{margin-top:clamp(48px,7vw,80px)}
 .player__frame{--ar:1.7778;--maxh:min(76vh,720px);position:relative;width:min(100%,calc(var(--maxh) * var(--ar)));aspect-ratio:var(--ar);margin-inline:auto;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-deep);transition:width .4s var(--ease)}
 .player__frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--bg-deep)}
 .player__frame:fullscreen{width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
@@ -324,15 +321,6 @@ main,footer{position:relative;z-index:1}
 .player__cap b{font-weight:500;color:var(--text)}
 .player.is-missing .player__bar,.player.is-missing .player__big,.player.is-missing video{display:none}
 @media (max-width:479.98px){.player__time.is-dur{display:none}}
-.vlist{list-style:none;margin:18px 0 0;padding:2px 2px 8px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,230px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
-.vlist li{scroll-snap-align:start}
-.vthumb{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg-deep);text-align:left;cursor:pointer;transition:border-color .25s}
-.vthumb:hover{border-color:var(--line-strong)}
-.vthumb[aria-current="true"]{border-color:var(--gold)}
-.vthumb__img{position:relative;aspect-ratio:16/9;background:var(--bg-deep)}
-.vthumb__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vthumb__t{display:block;padding:10px 12px;font-size:.875rem;color:var(--text)}
-.vthumb__t small{display:block;color:var(--muted);font-size:.75rem}
 
 /* Placeholder tile for missing media */
 .ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;color:var(--muted);background:radial-gradient(70% 60% at 50% 42%,#22355b 0%,#17243e 62%,#131f37 100%)}
@@ -751,7 +739,6 @@ html.has-cursor :-webkit-full-screen,html.has-cursor :-webkit-full-screen *{curs
 
       <div class="work-block" id="videoBlock">
         <div class="work-block__head reveal"><h3 class="h3">Commercial videos</h3></div>
-        <div class="chips" id="videoChips" role="group" aria-label="Filter videos by category" hidden></div>
         <figure class="player reveal" id="player">
           <div class="player__frame">
             <video playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video>
@@ -769,7 +756,6 @@ html.has-cursor :-webkit-full-screen,html.has-cursor :-webkit-full-screen *{curs
           </div>
           <figcaption class="player__cap"></figcaption>
         </figure>
-        <ul class="vlist" id="videoList" aria-label="More videos" hidden></ul>
       </div>
 
       <div class="work-block" id="posterBlock">
@@ -5405,13 +5391,13 @@ var CONFIG = {
   // Set to "" to use only the embedded copy.
   introVideo: "assets/intro.mp4",
 
-  // Portfolio videos. To add one, copy a line and change it.
+  // Portfolio videos, shown one above the other in this order. To add one, copy a line and change it.
   //   title    shown under the player
   //   caption  optional one-line description shown under the title
   //   src      the video file (MP4, H.264 + AAC plays everywhere)
   //   poster   still image shown before play (a frame from the video)
   //   duration optional length in seconds, shown before the video loads
-  //   category optional; filter chips appear by themselves once there are 2 or more categories
+  //   category optional label shown next to the title
   //   ratio    optional, e.g. "9:16", "1:1", "16:9" (the player also reads it from the file)
   videos: [
     { title: "Perfume commercial, by the sea", caption: "An AI-made perfume commercial, built from the product photos.", src: "assets/work-perfume.mp4", poster: "assets/work-perfume-poster.jpg", duration: 23.87, category: "Perfume", ratio: "16:9" },
@@ -5820,43 +5806,46 @@ var CONFIG = {
     els.forEach(function (e) { io.observe(e); });
   }
 
-  /* ---------- 7. Video player (any aspect ratio, no cropping) ---------- */
+  /* ---------- 7. Video players: one per video, stacked in order (any aspect ratio, no cropping) ---------- */
   function initPlayer() {
     var list = (CONFIG.videos || []).filter(function (v) { return v && v.src; });
-    var block = $("#videoBlock");
-    if (!list.length) { block.hidden = true; return; }
+    var block = $("#videoBlock"), tpl = $("#player");
+    if (!list.length || !tpl) { if (block) block.hidden = true; return; }
+    var players = [], last = tpl;
+    list.forEach(function (item, i) {
+      var fig = tpl;
+      if (i > 0) {
+        fig = tpl.cloneNode(true);
+        fig.removeAttribute("id");
+        last.parentNode.insertBefore(fig, last.nextSibling);
+      }
+      last = fig;
+      players.push(setupPlayer(fig, item, players));
+    });
+  }
 
-    var fig = $("#player"), frame = $(".player__frame", fig), video = $("video", fig);
+  function setupPlayer(fig, item, players) {
+    var frame = $(".player__frame", fig), video = $("video", fig);
     var cap = $(".player__cap", fig), phLabel = $(".ph__label", fig);
     var big = $(".player__big", fig), bPlay = $('[data-act="play"]', fig), bMute = $('[data-act="mute"]', fig), bFs = $('[data-act="fs"]', fig);
     var seek = $(".player__seek", fig), tCur = $(".player__time.is-cur", fig), tDur = $(".player__time.is-dur", fig);
-    var current = -1, loaded = false, dragging = false, idleT = 0;
-    var thumbs = [];
+    var loaded = false, dragging = false, idleT = 0;
 
     function setRatio(r) { if (r > 0 && isFinite(r)) frame.style.setProperty("--ar", r.toFixed(4)); }
 
-    function prime(i) {   // poster, caption and length, shown before the video file loads
-      var item = list[i];
-      current = i;
-      fig.classList.remove("is-missing", "is-playing", "is-started", "is-buffering", "is-idle");
-      setRatio(parseRatio(item.ratio) || 16 / 9);
-      if (item.poster) video.poster = item.poster; else video.removeAttribute("poster");
-      cap.innerHTML = "<b>" + esc(item.title || "") + "</b>" + (item.category ? "<span>" + esc(item.category) + "</span>" : "") +
-        (item.caption ? '<span class="player__line">' + esc(item.caption) + "</span>" : "");
-      phLabel.textContent = item.title || "";
-      big.setAttribute("aria-label", "Play video: " + (item.title || ""));
-      seek.value = 0; seek.style.setProperty("--p", "0%"); tCur.textContent = "0:00"; tDur.textContent = item.duration ? fmtTime(item.duration) : "0:00";
-    }
-    function load(i, autoplay) {
-      var item = list[i];
-      prime(i);
-      video.src = item.src;
-      loaded = true;
-      thumbs.forEach(function (t, k) { t.setAttribute("aria-current", k === i ? "true" : "false"); });
-      if (autoplay) video.play().catch(function () {});
-    }
+    // poster, caption and length, shown before the video file loads
+    setRatio(parseRatio(item.ratio) || 16 / 9);
+    if (item.poster) video.poster = item.poster;
+    cap.innerHTML = "<b>" + esc(item.title || "") + "</b>" + (item.category ? "<span>" + esc(item.category) + "</span>" : "") +
+      (item.caption ? '<span class="player__line">' + esc(item.caption) + "</span>" : "");
+    phLabel.textContent = item.title || "";
+    big.setAttribute("aria-label", "Play video: " + (item.title || ""));
+    video.setAttribute("aria-label", item.title || "Video");
+    tDur.textContent = item.duration ? fmtTime(item.duration) : "0:00";
+
+    function load() { if (!loaded) { loaded = true; video.src = item.src; } }
     function toggle() {
-      if (!loaded) load(Math.max(0, current), false);
+      load();
       if (video.paused || video.ended) video.play().catch(function () {}); else video.pause();
     }
     function fsEl() { return doc.fullscreenElement || doc.webkitFullscreenElement; }
@@ -5882,7 +5871,10 @@ var CONFIG = {
       seek.value = Math.round(p * 1000); seek.style.setProperty("--p", (p * 100).toFixed(2) + "%");
       tCur.textContent = fmtTime(video.currentTime);
     });
-    video.addEventListener("play", function () { fig.classList.add("is-playing", "is-started"); bPlay.classList.add("is-alt"); bPlay.setAttribute("aria-label", "Pause"); wake(); });
+    video.addEventListener("play", function () {
+      players.forEach(function (o) { if (o.video !== video && !o.video.paused) o.video.pause(); });   // one video plays at a time
+      fig.classList.add("is-playing", "is-started"); bPlay.classList.add("is-alt"); bPlay.setAttribute("aria-label", "Pause"); wake();
+    });
     video.addEventListener("pause", function () { fig.classList.remove("is-playing", "is-idle"); bPlay.classList.remove("is-alt"); bPlay.setAttribute("aria-label", "Play"); });
     video.addEventListener("waiting", function () { fig.classList.add("is-buffering"); });
     ["playing", "canplay", "pause", "error"].forEach(function (ev) { video.addEventListener(ev, function () { fig.classList.remove("is-buffering"); }); });
@@ -5913,65 +5905,18 @@ var CONFIG = {
       else if (e.key === "f" || e.key === "F") { toggleFs(); }
     });
 
-    // More videos: thumbnails, plus filter chips once there are 2+ categories
-    if (list.length > 1) {
-      var ul = $("#videoList");
-      list.forEach(function (item, i) {
-        var li = doc.createElement("li");
-        li.setAttribute("data-cat", item.category || "");
-        var b = doc.createElement("button");
-        b.type = "button"; b.className = "vthumb"; b.setAttribute("aria-current", "false");
-        var box = doc.createElement("span"); box.className = "vthumb__img is-missing";
-        box.appendChild(placeholder(""));
-        if (item.poster) {
-          var im = doc.createElement("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async";
-          im.onload = function () { box.classList.remove("is-missing"); };
-          box.appendChild(im); im.src = item.poster;
-        }
-        var t = doc.createElement("span"); t.className = "vthumb__t";
-        t.innerHTML = esc(item.title || "") + (item.category ? "<small>" + esc(item.category) + "</small>" : "");
-        b.appendChild(box); b.appendChild(t);
-        b.addEventListener("click", function () { load(i, true); fig.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); });
-        li.appendChild(b); ul.appendChild(li); thumbs.push(b);
-      });
-      ul.hidden = false;
-
-      var cats = [];
-      list.forEach(function (v) { if (v.category && cats.indexOf(v.category) < 0) cats.push(v.category); });
-      if (cats.length >= 2) {
-        var chips = $("#videoChips");
-        ["All"].concat(cats).forEach(function (c, k) {
-          var chip = doc.createElement("button");
-          chip.type = "button"; chip.className = "chip"; chip.textContent = c;
-          chip.setAttribute("aria-pressed", k === 0 ? "true" : "false");
-          chip.addEventListener("click", function () {
-            $$(".chip", chips).forEach(function (x) { x.setAttribute("aria-pressed", x === chip ? "true" : "false"); });
-            var first = -1;
-            $$("li", ul).forEach(function (li, i) {
-              var show = c === "All" || li.getAttribute("data-cat") === c;
-              li.hidden = !show;
-              if (show && first < 0) first = i;
-            });
-            if (first >= 0 && list[current] && c !== "All" && list[current].category !== c) { video.pause(); load(first, false); }
-          });
-          chips.appendChild(chip);
-        });
-        chips.hidden = false;
-      }
-    }
-
-    prime(0);
-    // Load the first video only when the player comes near the screen; pause when it leaves.
+    // Load each video only when its player comes near the screen; pause it when it leaves.
     if ("IntersectionObserver" in window) {
       var near = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { if (!loaded) load(0, false); near.disconnect(); }
+        if (entries[0].isIntersecting) { load(); near.disconnect(); }
       }, { rootMargin: "400px 0px" });
       near.observe(fig);
       var vis = new IntersectionObserver(function (entries) {
         if (!entries[0].isIntersecting && !video.paused && !fsEl()) video.pause();
       }, { threshold: 0.2 });
       vis.observe(frame);
-    } else load(0, false);
+    } else load();
+    return { video: video };
   }
 
   /* ---------- 8. Posters: masonry + full-screen viewer ---------- */
