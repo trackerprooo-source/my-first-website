@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Business Onboarding Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one briefing-sheet column. Package summary first, form parts in agreement order, send block last.
+   Palette: dark navy and gold, matching the brand's pricing cards. */
+:root{
+  --bg:#141D35; --bg2:#1B2542; --card:#1F2A48; --ink:#EEF1F8; --mute:#A3ADC6; --line:#34406A;
+  --accent:#D9BC87; --accent-ink:#1A1A2C; --soft:#26314F; --goldline:#8C7650;
+  --stop:#FF8F86; --stop-soft:#3A1F2A;
+  --wa:#2DBE70; --wa-ink:#06241A;
+  --display:"Michroma","Instrument Sans",system-ui,sans-serif;
+  --body:"Instrument Sans","Hind Siliguri",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.55;
+  background:radial-gradient(1200px 600px at 50% -10%, #22305A 0%, var(--bg) 60%) fixed, var(--bg);
+  padding-top:calc(28px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:760px;margin:0 auto;min-width:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(24px,5.2vw,38px);line-height:1.15;letter-spacing:.02em;margin:0 0 14px;text-wrap:balance;text-transform:uppercase}
+h2{font-family:var(--body);font-weight:700;font-size:21px;line-height:1.25;margin:0;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 16px;max-width:62ch}
+.lead strong{color:var(--ink)}
+.gate{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:6px 0 22px}
+.gate p{margin:0 0 8px;font-weight:600}
+.gate ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.gate li{font-family:var(--mono);font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.card h2{font-size:18px;margin-bottom:4px}
+.card .sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+.tw{overflow-x:auto}
+table.sched{width:100%;border-collapse:collapse;font-size:14px;min-width:540px}
+.sched th,.sched td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+.sched thead th{font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);font-weight:400;vertical-align:bottom}
+.sched tbody th{font-weight:500;color:var(--mute);width:34%}
+.sched tbody td{font-weight:600}
+.sched tr:last-child th,.sched tr:last-child td{border-bottom:0}
+.pop{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.sched[data-pkg="starter"] .cs,.sched[data-pkg="growth"] .cg,.sched[data-pkg="premium"] .cp{background:rgba(217,188,135,.14);color:var(--accent)}
+.fine{font-size:13px;color:var(--mute);margin:12px 0 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:5;margin-top:18px}
+.bar-t{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar-f{height:100%;width:0;background:var(--accent);transition:width .25s}
+.bar-l{font-size:13px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+.part{margin-top:34px}
+.part-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:6px}
+.tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--goldline);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.tag.stop{color:var(--stop);border-color:var(--stop);background:var(--stop-soft)}
+.intro{margin:0 0 14px;color:var(--mute);max-width:62ch;font-size:15px}
+.grp{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--mute);font-size:15px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px;min-width:0}
+.qt{margin:0 0 4px;font-weight:600}
+.req{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-left:8px;font-weight:500}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.opt{font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--accent)}
+.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.opt:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
+textarea{min-height:84px;resize:vertical}
+.assets{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:34px}
+.assets h2{margin-bottom:6px}
+.assets ul{margin:8px 0 14px;padding-left:20px}
+.assets li{margin:4px 0}
+.btn{display:inline-block;font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;text-decoration:none;color:var(--wa-ink);background:var(--wa)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.sum{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.miss{font-size:14px;margin:0 0 12px;font-weight:600}
+.miss.todo{color:var(--stop)}
+.miss.done{color:var(--accent)}
+.ok{color:var(--accent);font-weight:600;margin-left:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar-f{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">AI Content Service Agreement · Onboarding</p>
+  <h1>Brand onboarding data</h1>
+  <p class="lead">For clothing, perfume and beauty brands. Fill this in and send it with your signed contract. Every rule you write under Rules and boundaries is followed in all your videos and posters.</p>
+  <p class="lead"><strong>If anything is not related to you, just write "Nothing".</strong></p>
+
+  <div class="gate">
+    <p>Your delivery clock starts when all three are done:</p>
+    <ul><li>Contract signed</li><li>This form received</li><li>First half of payment paid</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>What your package includes</h2>
+    <p class="sub">Choose your package below and its column highlights.</p>
+    <div class="tw">
+      <table class="sched" id="sched" data-pkg="">
+        <thead><tr><th></th><th class="cs">Starter</th><th class="cg">Growth<br><span class="pop">Most popular</span></th><th class="cp">Premium</th></tr></thead>
+        <tbody>
+          <tr><th>Price per month</th><td class="cs">$160</td><td class="cg">$320</td><td class="cp">$640</td></tr>
+          <tr><th>Paid before we start</th><td class="cs">$80</td><td class="cg">$160</td><td class="cp">$320</td></tr>
+          <tr><th>Paid after all content is delivered</th><td class="cs">$80</td><td class="cg">$160</td><td class="cp">$320</td></tr>
+          <tr><th>Commercial videos per month</th><td class="cs">2</td><td class="cg">2</td><td class="cp">4</td></tr>
+          <tr><th>Video quality</th><td class="cs">720p</td><td class="cg">1080p HD</td><td class="cp">1080p HD</td></tr>
+          <tr><th>Marketing posters per month</th><td class="cs">10</td><td class="cg">15</td><td class="cp">30</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Work starts after the first half is paid. The second half is due when all content for the month is delivered. A payment can be late by at most 3 days, after that work may pause.</p>
+  </div>
+
+  <div class="bar"><div class="bar-t"><div class="bar-f" id="bf"></div></div><div class="bar-l" id="bl"></div></div>
+  <div id="form"></div>
+
+  <div class="assets">
+    <h2>Send these on WhatsApp</h2>
+    <p style="margin:0">Photos, logos and files cannot be sent through this form. Please send them on WhatsApp together with these answers:</p>
+    <ul>
+      <li>Your logo (PNG or the original file)</li>
+      <li>Clean product photos: front, back and close-ups</li>
+      <li>Clothing: fabric close-ups and your size chart</li>
+      <li>Perfume: bottle and box photos</li>
+      <li>Beauty: ingredient list and swatches</li>
+      <li>Any brand guideline file, colour codes or font files</li>
+      <li>Screenshots of content you like, and of your own past content</li>
+    </ul>
+    <div class="row">
+      <a class="btn" id="waAssets2" href="#" target="_blank" rel="noopener">Send files to 01747-664515</a>
+    </div>
+  </div>
+
+  <section class="part">
+    <div class="part-h"><h2>Send your answers</h2></div>
+    <div class="q">
+      <p class="qt">Your answers</p>
+      <p class="hint">This is exactly what will be sent. Nothing is shared until you tap a button.</p>
+      <p class="miss todo" id="miss"></p>
+      <div class="sum" id="sum"></div>
+      <div class="row">
+        <a class="btn" id="waSend2" href="#" target="_blank" rel="noopener">Send answers to 01747-664515</a>
+        <button class="btn alt" id="copy" type="button">Copy answers</button><span class="ok" id="ok"></span>
+      </div>
+      <p class="note">If WhatsApp does not open, tap Copy answers and paste them into our chat.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+var WA2 = "8801747664515";
+
+/* grp: question shows only when the matching option is picked in "What do you sell?" */
+var GROUPS = {
+  clothing: {label:"Clothing", when:["Clothing and fashion"]},
+  perfume:  {label:"Perfume", when:["Perfume or attar"]},
+  beauty:   {label:"Beauty", when:["Skincare","Makeup","Haircare","Body care"]}
+};
+
+var SECTIONS = [
+ {t:"Your business", tag:"Agreement §1", intro:"Who we are making the content for.", q:[
+  {id:"biz", q:"Business or brand name", type:"text", req:true, ph:"Type your brand name"},
+  {id:"contact", q:"Contact person", type:"text", req:true, ph:"Name of the person who represents the business"},
+  {id:"phone", q:"Phone or WhatsApp number", type:"text", req:true, ph:"Best number to reach you"},
+  {id:"email", q:"Email", type:"text", ph:"Optional"},
+  {id:"links", q:"Website, Facebook or Instagram page", type:"text", ph:"Paste your links"},
+  {id:"sell", q:"What do you sell?", type:"multi", req:true, o:["Clothing and fashion","Perfume or attar","Skincare","Makeup","Haircare","Body care"]},
+  {id:"who", q:"Who buys from you?", type:"multi", o:["Women","Men","Unisex","Teens and young adults","Gift buyers","Brides and wedding shoppers"]},
+  {id:"where", q:"Where do you sell now?", type:"multi", o:["Facebook","Instagram","TikTok","Website","Daraz","Physical shop","WhatsApp or DMs"]}
+ ]},
+ {t:"Package and payment", tag:"Agreement §2 · §3", intro:"Pick one package. Work begins only after the first half is paid.", q:[
+  {id:"pkg", q:"Which package do you choose?", type:"single", req:true, noOwn:true, o:["Starter","Growth","Premium"]},
+  {id:"pay", q:"How will you pay?", type:"single", req:true, o:["bKash","Nagad","Bank transfer"]}
+ ]},
+ {t:"Product details", tag:"Agreement §5", cond:true, intro:"Only the questions for what you sell are shown.", q:[
+  {id:"cloth_type", grp:"clothing", q:"Clothing type", type:"multi", o:["Women's wear","Men's wear","Kids' wear","Traditional such as saree, panjabi, salwar kameez","Western wear","Modest wear and hijab","Accessories"]},
+  {id:"cloth_fabric", grp:"clothing", q:"Fabric and key details", type:"area", ph:"Cotton, silk, georgette, hand embroidery, block print..."},
+  {id:"cloth_sizes", grp:"clothing", q:"Sizes you offer", type:"text", ph:"For example S to XXL, free size"},
+  {id:"perf_type", grp:"perfume", q:"Perfume type", type:"multi", o:["Attar or perfume oil","Eau de parfum","Body mist","Home fragrance"]},
+  {id:"perf_family", grp:"perfume", q:"Scent family", type:"multi", o:["Oud","Floral","Fresh and citrus","Woody","Musk","Sweet"]},
+  {id:"perf_notes", grp:"perfume", q:"Main notes and how long it lasts", type:"area", ph:"For example rose, saffron and oud, lasts 8 to 10 hours"},
+  {id:"beauty_for", grp:"beauty", q:"Skin or hair type it is for", type:"multi", o:["All","Oily","Dry","Sensitive","Acne-prone"]},
+  {id:"beauty_ingr", grp:"beauty", q:"Key ingredients", type:"area", ph:"For example niacinamide, aloe vera, argan oil"},
+  {id:"beauty_labels", grp:"beauty", q:"Approvals or labels you can prove", type:"multi", o:["Halal","Cruelty-free","BSTI approved","Dermatologist tested","None"]}
+ ]},
+ {t:"Brand look", tag:"Agreement §5", intro:"Colours and tone. We follow these in every video and poster.", q:[
+  {id:"colors", q:"Brand colours", type:"multi", req:true, o:["I have no set colours, choose for me"], ph:"Colour names or codes, for example deep green #0B5D3B, gold #C9A24B"},
+  {id:"font", q:"Brand fonts or lettering style", type:"text", ph:"If you have any"},
+  {id:"tone", q:"What tone should the content have?", type:"multi", req:true, o:["Luxury and premium","Elegant and feminine","Bold and modern","Fresh and natural","Fun and youthful","Traditional and festive"]},
+  {id:"lang", q:"Which language for text and voice?", type:"single", req:true, o:["Bangla","English","Both"]},
+  {id:"slogan", q:"Slogan or tagline to use", type:"text", ph:"If you have one"},
+  {id:"always", q:"Anything that must appear in every video or poster", type:"text", ph:"Logo, phone number, page name, address"}
+ ]},
+ {t:"Rules and boundaries", tag:"Agreement §5", stop:true, intro:"Words, claims, products and topics we must stay away from. Write none if there are none.", q:[
+  {id:"avoidwords", q:"Words or phrases we must never use", type:"area", req:true, ph:"Write them here, or write none"},
+  {id:"avoidclaims", q:"Claims we must never make", type:"multi", req:true, o:["Whitening or fairness claims","Medical or skin-cure claims","Instant results","Long-lasting hour claims (e.g. 24 hours) unless proven","Best or number one claims","Before and after results","Offers or discounts without my approval","No restrictions"]},
+  {id:"offlimits", q:"Products or topics that are off limits", type:"multi", req:true, o:["Competitor brands","Revealing outfits","Politics","Religion","Alcohol or tobacco","Children","Nothing is off limits"]},
+  {id:"people", q:"Models in the content", type:"single", o:["AI models are fine","Modest styling only","Hands and close-ups only","No people at all"]},
+  {id:"nevershow", q:"Anything else we must never show", type:"area", ph:"Write it here, or leave empty"}
+ ]},
+ {t:"Content brief", tag:"Agreement §5", intro:"Requests must fit your brand, your product and the monthly quantities.", q:[
+  {id:"goal", q:"Main goal of the ads", type:"single", o:["Sales increase","New product or collection launch","Follower gain","Brand awareness","Clear old stock"]},
+  {id:"firstprod", q:"Which product should the first batch feature?", type:"text", ph:"Name the product or collection"},
+  {id:"points", q:"Main selling points to highlight", type:"area", ph:"What makes your product worth buying?"},
+  {id:"styles", q:"Content styles you want", type:"multi", o:["On-model try-on","Outfit or look reels","Flat lay","Unboxing","Texture and swatch close-ups","Spray or application shots","Gift box shots"]},
+  {id:"season", q:"Season or campaign coming up", type:"multi", o:["Eid ul-Fitr","Eid ul-Adha","Pohela Boishakh","Wedding season","Winter","Valentine's","11.11 or Black Friday sale","Nothing planned"]},
+  {id:"plat", q:"Where will the content be posted?", type:"multi", o:["Instagram Reels","Facebook","TikTok","YouTube Shorts","Paid ads","Daraz store"]},
+  {id:"refs", q:"2 or 3 brands or videos you like the look of", type:"area", ph:"Paste links or names"},
+  {id:"requests", q:"Specific content you want in month 1", type:"area", ph:"Describe any video or poster you already have in mind"}
+ ]},
+ {t:"Approval", tag:"Agreement §5", intro:"Who gives the final yes.", q:[
+  {id:"approver", q:"Who approves the final content?", type:"single", o:["Only me","Me and one more person","A team"], ph:"Add a name and number if someone else approves"}
+ ]},
+ {t:"Confirm", tag:"Agreement §5", intro:"The Author follows this data in all content.", q:[
+  {id:"confirm", q:"Do these rules apply to all content made for you?", type:"single", req:true, noOwn:true, o:["Yes, follow these rules in all my content"]}
+ ]}
+];
+
+var state = {}, all = [], boxes = {}, grpHeads = {}, emptyNote = null;
+SECTIONS.forEach(function(s){ s.q.forEach(function(q){ all.push(q); state[q.id] = {sel:[], txt:""}; }); });
+
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+
+function grpOn(g){
+  var sel = state.sell.sel;
+  return GROUPS[g].when.some(function(o){ return sel.indexOf(o) > -1; });
+}
+function visible(q){ return !q.grp || grpOn(q.grp); }
+
+var form = document.getElementById("form");
+SECTIONS.forEach(function(s){
+  var sec = el("section", "part");
+  var head = el("div", "part-h");
+  head.appendChild(el("h2", null, s.t));
+  head.appendChild(el("span", "tag" + (s.stop ? " stop" : ""), s.tag));
+  sec.appendChild(head);
+  sec.appendChild(el("p", "intro", s.intro));
+  if(s.cond){
+    emptyNote = el("div", "empty", "Pick what you sell under Your business and the matching questions appear here.");
+    sec.appendChild(emptyNote);
+  }
+  var lastGrp = null;
+  s.q.forEach(function(q){
+    if(q.grp && q.grp !== lastGrp){
+      var gh = el("p", "grp", GROUPS[q.grp].label);
+      grpHeads[q.grp] = gh; sec.appendChild(gh); lastGrp = q.grp;
+    }
+    var box = el("div", "q");
+    var p = el("p", "qt", q.q);
+    if(q.req) p.appendChild(el("span", "req", "Required"));
+    box.appendChild(p);
+    if(q.type === "multi") box.appendChild(el("div", "hint", "Choose all that apply"));
+    if(q.type === "single" && q.o) box.appendChild(el("div", "hint", "Choose one"));
+    if(q.o){
+      var wrap = el("div", "opts");
+      q.o.forEach(function(o){
+        var b = el("button", "opt", o); b.type = "button"; b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function(){
+          var st = state[q.id], i = st.sel.indexOf(o);
+          if(q.type === "single"){ st.sel = (i > -1) ? [] : [o]; }
+          else { if(i > -1) st.sel.splice(i, 1); else st.sel.push(o); }
+          Array.prototype.forEach.call(wrap.children, function(c){ c.setAttribute("aria-pressed", st.sel.indexOf(c.textContent) > -1 ? "true" : "false"); });
+          update();
+        });
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+      if(!q.noOwn){
+        var own = el("input"); own.type = "text"; own.id = "own-" + q.id;
+        own.placeholder = q.ph || "Or type your own answer";
+        own.setAttribute("aria-label", q.q + " (your own answer)");
+        own.addEventListener("input", function(){ state[q.id].txt = own.value; update(); });
+        box.appendChild(own);
+      }
+    } else {
+      var t = el(q.type === "area" ? "textarea" : "input");
+      if(t.tagName === "INPUT") t.type = "text";
+      t.id = "f-" + q.id; t.placeholder = q.ph || "Type your answer";
+      t.setAttribute("aria-label", q.q);
+      t.addEventListener("input", function(){ state[q.id].txt = t.value; update(); });
+      box.appendChild(t);
+    }
+    boxes[q.id] = box;
+    sec.appendChild(box);
+  });
+  form.appendChild(sec);
+});
+
+function answerOf(q){
+  var st = state[q.id], parts = st.sel.slice();
+  if(st.txt.trim()) parts.push(st.txt.trim());
+  return parts.join(", ");
+}
+
+function buildText(){
+  var lines = ["Brand onboarding data", "AI Content Service Agreement, Onboarding"], n = 0;
+  SECTIONS.forEach(function(s){
+    var sl = [];
+    s.q.forEach(function(q){
+      if(!visible(q)) return;
+      var a = answerOf(q);
+      if(a){ sl.push((q.grp ? GROUPS[q.grp].label + ": " : "") + q.q + "\n" + a); n++; }
+    });
+    if(sl.length) lines.push("", s.t.toUpperCase(), sl.join("\n\n"));
+  });
+  return {text: lines.join("\n"), n: n};
+}
+
+function waLink(text, num){
+  return "https://wa.me/" + num + (text ? "?text=" + encodeURIComponent(text) : "");
+}
+
+function update(){
+  var anyGrp = false;
+  Object.keys(GROUPS).forEach(function(g){ var on = grpOn(g); anyGrp = anyGrp || on; grpHeads[g].hidden = !on; });
+  all.forEach(function(q){ boxes[q.id].hidden = !visible(q); });
+  emptyNote.hidden = anyGrp;
+
+  var shown = all.filter(visible);
+  var reqs = shown.filter(function(q){ return q.req; });
+  var r = buildText();
+  var missing = reqs.filter(function(q){ return !answerOf(q); });
+  var doneReq = reqs.length - missing.length;
+  document.getElementById("bf").style.width = (r.n / shown.length * 100) + "%";
+  document.getElementById("bl").textContent = r.n + " of " + shown.length + " answered · " + doneReq + " of " + reqs.length + " required";
+  var pk = (state.pkg.sel[0] || "").toLowerCase();
+  document.getElementById("sched").setAttribute("data-pkg", pk);
+  var sum = document.getElementById("sum");
+  sum.textContent = r.n ? r.text : "You have not answered anything yet.";
+  sum.style.color = r.n ? "var(--ink)" : "var(--mute)";
+  var miss = document.getElementById("miss");
+  if(missing.length){
+    miss.className = "miss todo";
+    miss.textContent = "Still needed: " + missing.map(function(q){ return q.q; }).join("; ") + ".";
+  } else {
+    miss.className = "miss done";
+    miss.textContent = "All required answers are filled in.";
+  }
+  document.getElementById("waSend2").href = waLink(r.text, WA2);
+}
+
+var ASSET_MSG = "Hi, I am sending my logo, product photos and brand files for the brand onboarding data.";
+document.getElementById("waAssets2").href = waLink(ASSET_MSG, WA2);
+
+document.getElementById("copy").addEventListener("click", function(){
+  var text = buildText().text, ok = document.getElementById("ok");
+  function done(){ ok.textContent = "Copied"; setTimeout(function(){ ok.textContent = ""; }, 2000); }
+  function fallback(){
+    var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ ok.textContent = "Select the answers above and copy them"; }
+    document.body.removeChild(t);
+  }
+  try{ navigator.clipboard.writeText(text).then(done, fallback); }catch(e){ fallback(); }
+});
+
+update();
+</script>
+</body>
+</html>
